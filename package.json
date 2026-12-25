@@ -5,7 +5,7 @@
   "license": "LicenseRef-MITNC-1.1",
   "type": "module",
   "private": true,
-  "files": ["src", "LICENSE", "README.md", "CHANGELOG.md"],
+  "files": ["src", "assets", "LICENSE", "README.md", "CHANGELOG.md"],
   "omp": { "extensions": ["./src/index.ts"] },
   "scripts": {
     "check": "tsc --noEmit",

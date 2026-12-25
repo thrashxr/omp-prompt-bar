@@ -4,6 +4,8 @@ Tern-native prompt editing controls (**Undo** + **Improve**) right above the OMP
 
 [Türkçe açıklama aşağıdadır](#türkçe)
 
+![OMP Prompt Bar in Tern: improve a draft, then undo the change.](./assets/omp-prompt-bar.gif)
+
 ## Install from GitHub
 
 The first release is being prepared for `thrashxr/omp-prompt-bar`. Once the repository and `v0.1.0` tag are published, install it with:
