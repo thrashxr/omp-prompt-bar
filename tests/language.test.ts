@@ -10,6 +10,13 @@ function host(directory: string, insideTern = true): LanguageHost {
   return { insideTern, platform: process.platform, env: { TERN_CONFIG_DIR: directory }, home: tmpdir(), systemLocale: "tr-TR" };
 }
 
+function waitForLanguageChange(update: Promise<void>): Promise<void> {
+  const expired = Promise.withResolvers<void>();
+  // The production watcher is intentionally unreferenced; keep this wait alive on Node 22.
+  const timeout = setTimeout(() => expired.reject(new Error("Timed out waiting for a language change")), 4000);
+  return Promise.race([update, expired.promise]).finally(() => clearTimeout(timeout));
+}
+
 test("Tern's explicit language overrides the system; regional tags and automatic language resolve", () => {
   assert.equal(languageFromSettings({ language: "en-US" }, "tr-TR"), "en");
   assert.equal(languageFromSettings({ language: "tr-TR" }, "en-US"), "tr");
@@ -63,7 +70,7 @@ test("local Tern language follows atomic settings replacement without changing t
     const contents = JSON.stringify({ language: "en-US", theme: "untouched" });
     await writeFile(replacement, contents);
     await rename(replacement, ternSettingsPath(config));
-    await update.promise;
+    await waitForLanguageChange(update.promise);
     assert.deepEqual(changes, ["tr", "en"]);
     assert.equal(await readFile(ternSettingsPath(config), "utf8"), contents);
     assert.deepEqual(errors, []);
@@ -84,7 +91,7 @@ test("missing Tern settings use automatic language and a later file is detected"
     assert.deepEqual(changes, ["tr"]);
     update = Promise.withResolvers<void>();
     await writeFile(ternSettingsPath(config), JSON.stringify({ language: "en" }));
-    await update.promise;
+    await waitForLanguageChange(update.promise);
     assert.deepEqual(changes, ["tr", "en"]);
   } finally {
     subscription.close();
